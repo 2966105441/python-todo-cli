@@ -90,6 +90,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     delete_parser = subparsers.add_parser("delete", help="删除待办事项")
     delete_parser.add_argument("id", type=int, help="待办事项编号")
+    search_parser = subparsers.add_parser("search", help="按关键字查找待办事项")
+    search_parser.add_argument("keyword", help="待办里包含的关键字")
     return parser
 
 
@@ -104,6 +106,14 @@ def main() -> None:
         print("已完成。" if complete_todo(args.id) else "找不到这个编号。")
     elif args.command == "delete":
         print("已删除。" if delete_todo(args.id) else "找不到这个编号。")
+
+    elif args.command == "search":
+        found = [t for t in load_todos() if args.keyword in t["title"]]
+        if not found:
+            print(f"没找到包含“{args.keyword}”的待办事项。")
+        for t in found:
+            mark = "x" if t["completed"] else " "
+            print(f"{t['id']}. [{mark}] {t['title']}")
 
 
 if __name__ == "__main__":
