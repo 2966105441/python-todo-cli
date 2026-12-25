@@ -75,6 +75,9 @@ def print_todos(file_path: Path = DEFAULT_FILE) -> None:
         mark = "x" if todo["completed"] else " "
         print(f"{todo['id']}. [{mark}] {todo['title']}")
 
+def search_todos(keyword: str, file_path: Path = DEFAULT_FILE) -> list[dict]:
+    """返回标题里包含关键字的待办事项"""
+    return [t for t in load_todos(file_path) if keyword in t["title"]]
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="一个简单的命令行待办事项程序")
@@ -108,7 +111,7 @@ def main() -> None:
         print("已删除。" if delete_todo(args.id) else "找不到这个编号。")
 
     elif args.command == "search":
-        found = [t for t in load_todos() if args.keyword in t["title"]]
+        found = search_todos(args.keyword)
         if not found:
             print(f"没找到包含“{args.keyword}”的待办事项。")
         for t in found:
